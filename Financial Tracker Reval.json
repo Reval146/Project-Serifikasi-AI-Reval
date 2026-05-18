@@ -1,0 +1,577 @@
+{
+  "name": "Financial Tracker Reval",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "52db710d-8a39-412b-b2a2-d9b228e92dd0",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -3424,
+        528
+      ],
+      "webhookId": "9bfa50f3-85f0-4fc7-9f12-077be95c6b6d",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.message.text }}",
+        "rules": {
+          "rules": [
+            {
+              "operation": "startsWith",
+              "value2": "/keluar"
+            },
+            {
+              "operation": "startsWith",
+              "value2": "/report",
+              "output": 1
+            },
+            {
+              "operation": "startsWith",
+              "value2": "/start",
+              "output": 2
+            }
+          ]
+        },
+        "fallbackOutput": 2
+      },
+      "id": "fa896ee3-15e2-4a0e-bf56-2fe49d8eed5b",
+      "name": "Pilah Perintah (Switch)",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -3200,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.item.json;\nconst text = inputData.message?.text || \"\";\n\nconst cleanText = text.replace('/keluar', '').trim();\nconst parts = cleanText.split('|');\n\nif (parts.length >= 3) {\n    const sekarang = new Date();\n    const formatTanggal = sekarang.getFullYear() + '-' + \n                          String(sekarang.getMonth() + 1).padStart(2, '0') + '-' + \n                          String(sekarang.getDate()).padStart(2, '0');\n\n    return [\n        {\n            json: {\n                tanggal: formatTanggal,\n                nominal: parseInt(parts[0].replace(/[^0-9]/g, '')) || 0,\n                kategori: parts[1].trim(),\n                keterangan: parts[2].trim(),\n                chatId: inputData.message.chat.id,\n                username: inputData.message.from.first_name || \"User\"\n            }\n        }\n    ];\n}\n\nreturn [];"
+      },
+      "id": "c2390089-81da-4e3e-ac34-dc53cfcb4a05",
+      "name": "Parse Teks Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2960,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs",
+          "mode": "list",
+          "cachedResultName": "Financial Tracker Reval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "keterangan": "={{ $json.keterangan }}",
+            "kategori ": "={{ $json.kategori }}",
+            "nominal": "={{ $json.nominal }}",
+            "Tanggal": "={{ $json.tanggal }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nominal",
+              "displayName": "nominal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "kategori ",
+              "displayName": "kategori ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keterangan",
+              "displayName": "keterangan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "955266d1-ad1d-4c3d-af89-4201b06bf828",
+      "name": "Simpan ke Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2736,
+        368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HCvYA939Bd1tmgGU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs",
+          "mode": "list",
+          "cachedResultName": "Financial Tracker Reval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "b823debd-5a36-4022-8a5b-7a3b62bb6550",
+      "name": "Tarik Data untuk Limit",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2512,
+        368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HCvYA939Bd1tmgGU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs",
+          "mode": "list",
+          "cachedResultName": "Financial Tracker Reval",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wFLVFnmNrM0hyV_4gLSYTayEiHYVyF_Vu9A4IM_Xaxs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "50e12516-d213-4e40-b2d2-87808ded3534",
+      "name": "Tarik Data untuk Laporan",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -2960,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HCvYA939Bd1tmgGU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let totalBulanIni = 0;\nconst limit = 1500000;\n\nconst sekarang = new Date();\nconst tahunSekarang = sekarang.getFullYear();\nconst bulanSekarang = sekarang.getMonth(); \n\nconst semuaData = $input.all();\n\nfor (const item of semuaData) {\n    const dataRow = item.json;\n    const tglMentah = dataRow.Tanggal || dataRow.tanggal;\n    const nominalMentah = dataRow.nominal;\n\n    if (tglMentah && nominalMentah) {\n        const tanggalData = new Date(tglMentah);\n        if (tanggalData.getFullYear() === tahunSekarang && tanggalData.getMonth() === bulanSekarang) {\n            const nominalBersih = String(nominalMentah).replace(/[^0-9]/g, '');\n            totalBulanIni += parseInt(nominalBersih) || 0;\n        }\n    }\n}\n\nlet inputTerakhir = {};\ntry {\n    inputTerakhir = $node[\"Parse Teks Input\"].json;\n} catch (e) {\n    inputTerakhir = {\n        nominal: 0,\n        kategori: \"Umum\",\n        chatId: $node[\"Telegram Trigger\"].json.message.chat.id\n    };\n}\n\nreturn [\n    {\n        json: {\n            nominalInput: inputTerakhir.nominal || 0,\n            kategoriInput: inputTerakhir.kategori || \"Umum\",\n            totalPengeluaran: totalBulanIni,\n            limit: limit,\n            sisaAnggaran: limit - totalBulanIni,\n            chatId: inputTerakhir.chatId || $node[\"Telegram Trigger\"].json.message.chat.id\n        }\n    }\n];"
+      },
+      "id": "eb801865-a7bb-4168-8b0a-3810ba2560b1",
+      "name": "Filter Bulan Ini & Hitung Limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2304,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "type": "mix"
+          },
+          "conditions": [
+            {
+              "id": "e6fefda2-fbc2-463d-82d2-83b6cb4bb290",
+              "leftValue": "={{ $json.totalPengeluaran }}",
+              "rightValue": "={{ $json.limit }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6c4e5e42-72b7-4635-a2b2-f1e85ae1d2e8",
+      "name": "Cek Over Limit (>100%)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -2080,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "type": "mix"
+          },
+          "conditions": [
+            {
+              "id": "f898deba-1234-5678-abcd-ef0123456789",
+              "leftValue": "={{ $json.totalPengeluaran }}",
+              "rightValue": "={{ $json.limit * 0.8 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b7756e6f-1d9d-4aef-a68e-11a05b9ddb74",
+      "name": "Cek Lampu Kuning (>80%)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -1856,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=🚨 **WADUH OVER LIMIT, SAYANG!** 🚨\n\nPengeluaran baru: *Rp{{ $json.nominalInput.toLocaleString('id-ID') }} ({{ $json.kategoriInput }})*\n\n⚠️ **Total Bulan Ini:** Rp{{ $json.totalPengeluaran.toLocaleString('id-ID') }} / Rp{{ $json.limit.toLocaleString('id-ID') }}\n❌ **Sisa Anggaran:** Rp{{ $json.sisaAnggaran.toLocaleString('id-ID') }}\n\nDompet kamu udah jebol, rem jangan jajan dulu ya sayang! 🛑",
+        "additionalFields": {}
+      },
+      "id": "c634ec3f-ad11-4513-b1db-3530789361bf",
+      "name": "Bot: Over Limit",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1856,
+        256
+      ],
+      "webhookId": "f75faeeb-3e5d-41bd-a64d-d1220f3f282c",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=⚠️ **REMINDER: SUDAH LAMPU KUNING!**\n\nPengeluaran: *Rp{{ $json.nominalInput.toLocaleString('id-ID') }} ({{ $json.kategoriInput }})*\n\n🟨 **Total Bulan Ini:** Rp{{ $json.totalPengeluaran.toLocaleString('id-ID') }} / Rp{{ $json.limit.toLocaleString('id-ID') }}\n💰 **Sisa Anggaran:** Rp{{ $json.sisaAnggaran.toLocaleString('id-ID') }}\n\nHati-hati, pengeluaran kamu udah menembus **80%** dari kuota batas aman, sayang!",
+        "additionalFields": {}
+      },
+      "id": "b9dd1947-dac9-4528-8116-131b2d96e7d7",
+      "name": "Bot: Warning 80%",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1632,
+        368
+      ],
+      "webhookId": "db1c07c9-9356-4973-b22e-6c67cd7a7083",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=✅ **Berhasil dicatat ke Sheets, sayang!**\n\nPengeluaran: *Rp{{ $json.nominalInput.toLocaleString('id-ID') }} ({{ $json.kategoriInput }})*\n📊 **Total bulan ini:** Rp{{ $json.totalPengeluaran.toLocaleString('id-ID') }} / Rp{{ $json.limit.toLocaleString('id-ID') }}\n🟢 **Sisa Anggaran Aman:** Rp{{ $json.sisaAnggaran.toLocaleString('id-ID') }}",
+        "additionalFields": {}
+      },
+      "id": "ac60b4f6-1a7d-4dc6-928d-c7b18e0ed6dc",
+      "name": "Bot: Sukses Biasa",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1632,
+        496
+      ],
+      "webhookId": "8b38f508-189a-467b-ab25-8e74a8dd240c",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const semuaData = $input.all();\nconst sekarang = new Date();\nconst bulanIni = sekarang.getMonth(); \nconst tahunIni = sekarang.getFullYear();\n\nlet totalUangBulanIni = 0;\nlet rekapKategori = {};\n\nfor (const baris of semuaData) {\n    const data = baris.json;\n    const tglMentah = data.Tanggal || data.tanggal;\n    const nominalMentah = data.nominal;\n\n    if (tglMentah && nominalMentah) {\n        const tglData = new Date(tglMentah);\n        if (tglData.getMonth() === bulanIni && tglData.getFullYear() === tahunIni) {\n            const nominalBersih = String(nominalMentah).replace(/[^0-9]/g, '');\n            const nominal = parseInt(nominalBersih) || 0;\n            const kategori = data[\"kategori \"] || data.kategori || \"Lainnya\";\n            \n            totalUangBulanIni += nominal;\n            rekapKategori[kategori.trim()] = (rekapKategori[kategori.trim()] || 0) + nominal;\n        }\n    }\n}\n\nconst chatId = $node[\"Telegram Trigger\"].json.message.chat.id;\nconst formatBulan = sekarang.toLocaleString('id-ID', { month: 'long', year: 'numeric' });\n\nlet teksLaporan = `📊 **REKAP PENGELUARAN BULAN INI**\\n`;\nteksLaporan += `📅 Periode: *${formatBulan}*\\n`;\nteksLaporan += `———————————————\\n`;\n\nfor (const [kat, nom] of Object.entries(rekapKategori)) {\n    teksLaporan += `• ${kat}: Rp${nom.toLocaleString('id-ID')}\\n`;\n}\n\nteksLaporan += `———————————————\\n`;\nteksLaporan += `💰 **Total Pengeluaran: Rp ${totalUangBulanIni.toLocaleString('id-ID')}**\\n`;\nteksLaporan += `🎯 Target Limit: Rp 1.500.000\\n`;\nteksLaporan += `🟢 Sisa Anggaran: Rp ${(1500000 - totalUangBulanIni).toLocaleString('id-ID')}\\n`;\nteksLaporan += `———————————————\\n`;\n\nif (totalUangBulanIni >= 1500000) {\n    teksLaporan += \"🚨 Anggaran bulan ini sudah jebol, sayang!\";\n} else if (totalUangBulanIni >= 1200000) {\n    teksLaporan += \"⚠️ Pengeluaran sudah mendekati limit lampu kuning!\";\n} else {\n    teksLaporan += \"✅ Pengeluaran kamu bulan ini masih aman terkendali, sayang.\";\n}\n\nreturn [\n    {\n        json: {\n            chatId: chatId,\n            pesanLaporan: teksLaporan\n        }\n    }\n];"
+      },
+      "id": "83a7029d-fb77-4a97-a11c-f059ae691d60",
+      "name": "Hitung Rekap Laporan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2736,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.pesanLaporan }}",
+        "additionalFields": {}
+      },
+      "id": "89167243-4da1-483f-8516-4c644e287760",
+      "name": "Bot: Kirim Laporan",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2512,
+        640
+      ],
+      "webhookId": "bc9871e5-b83b-48a4-9f0b-11fb51ecc6d6",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=👋 Halo sayang! Selamat datang di **Asisten Keuangan Pribadi**.\n\nBerikut perintah yang bisa kamu gunakan:\n📝 **Catat Pengeluaran:**\n`/keluar nominal | kategori | keterangan` \n_Contoh: /keluar 50000 | Makanan | Jajan pizza_\n\n📊 **Cek Rekap Pengeluaran:**\n`/report`",
+        "additionalFields": {}
+      },
+      "id": "42d13283-bacb-46d0-85b8-3c2277f04e67",
+      "name": "Bot: Welcome Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2960,
+        784
+      ],
+      "webhookId": "67528984-a3db-4d62-b7cd-0ac32a0a2ea0",
+      "credentials": {
+        "telegramApi": {
+          "id": "cMNYHSxQnCDiPsqA",
+          "name": "Telegram account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pilah Perintah (Switch)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pilah Perintah (Switch)": {
+      "main": [
+        [
+          {
+            "node": "Parse Teks Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tarik Data untuk Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot: Welcome Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Teks Input": {
+      "main": [
+        [
+          {
+            "node": "Simpan ke Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simpan ke Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Tarik Data untuk Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarik Data untuk Limit": {
+      "main": [
+        [
+          {
+            "node": "Filter Bulan Ini & Hitung Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarik Data untuk Laporan": {
+      "main": [
+        [
+          {
+            "node": "Hitung Rekap Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Bulan Ini & Hitung Limit": {
+      "main": [
+        [
+          {
+            "node": "Cek Over Limit (>100%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek Over Limit (>100%)": {
+      "main": [
+        [
+          {
+            "node": "Bot: Over Limit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cek Lampu Kuning (>80%)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cek Lampu Kuning (>80%)": {
+      "main": [
+        [
+          {
+            "node": "Bot: Warning 80%",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bot: Sukses Biasa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hitung Rekap Laporan": {
+      "main": [
+        [
+          {
+            "node": "Bot: Kirim Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f7bee0ef-c9cd-45df-b414-ea8ad23b7f43",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f045ba6db209a7fbe52bca62796be847c82e1838f5803d1b76d40f5d083c9ed8"
+  },
+  "id": "TsJ4j6Ly3Qxju0QP",
+  "tags": []
+}
